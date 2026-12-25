@@ -1,6 +1,8 @@
 node_modules/
 .npm-cache/
-sim/.venv/
+.venv/
 __pycache__/
 .DS_Store
 dist/
+prototype/archive/
+prototype/cad/out/

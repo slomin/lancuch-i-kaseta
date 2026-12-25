@@ -1,0 +1,23 @@
+// Frames of the three transitions, stepped by hand.
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import puppeteer from 'puppeteer-core';
+const out = process.argv[2];
+const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, userDataDir: mkdtempSync(join(tmpdir(), 'proto-film-')), args: ['--use-angle=metal', '--enable-gpu', '--allow-file-access-from-files'] });
+const p = await b.newPage();
+await p.setViewport({ width: 390, height: 800, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+await p.evaluateOnNewDocument(() => { const r = requestAnimationFrame; window.requestAnimationFrame = (f) => (window.hold ? 0 : r(f)); });
+await p.goto(`file://${resolve('dist/index.html')}`);
+await p.waitForFunction(() => !document.getElementById('loading'));
+await p.evaluate(() => { window.hold = true; });
+await new Promise((r) => setTimeout(r, 200));
+let k = 0;
+const shot = async (sec) => { await p.evaluate((s) => { for (let i = 0; i < s / 0.016; i++) app.tick(0.016); }, sec); await p.screenshot({ path: join(out, `t${k++}.png`), clip: { x: 0, y: 0, width: 390, height: 540 } }); };
+await shot(0.75); await shot(0.5);
+await shot(2);
+await p.evaluate(() => app.setMode(1)); await shot(0.45); await shot(0.5); await shot(0.5);
+await p.evaluate(() => { app.setMode(0); app.look('Front'); }); await shot(3);
+await p.evaluate(() => { const c = document.getElementById('view'); const v = app.camera.position.clone(); const at = (d) => { v.set(14.2 * Math.cos(d), 14.2 * Math.sin(d), 9.6).project(app.camera); return { clientX: (v.x + 1) / 2 * innerWidth, clientY: (1 - v.y) / 2 * document.getElementById('stage').offsetHeight, pointerId: 1, bubbles: true }; }; c.setPointerCapture = () => {}; c.dispatchEvent(new PointerEvent('pointerdown', at(1.6))); for (let d = 1.6; d > -0.6; d -= 0.1) c.dispatchEvent(new PointerEvent('pointermove', at(d))); });
+await shot(0.5);
+await b.close();

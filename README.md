@@ -57,3 +57,8 @@ npm run build && npm test
   tip diameter) is used instead, without shift ramps.
 * Every cog is assumed to cover the same distance. Joint play is split evenly between pin and bushing.
 * The chainring, pulleys and derailleur are illustrative, only the cassette is calculated.
+
+## Also here
+
+`prototype/` is a separate project, a one handed controller modelled from a sketch:
+https://slomin.github.io/lancuch-i-kaseta/kontroler/
